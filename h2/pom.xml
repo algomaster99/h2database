@@ -148,6 +148,30 @@
        where to possibly find tools.jar and annoyingly its called classes.jar on OSX -->
   <profiles>
     <profile>
+      <!-- MethodData and compilations of the test JVM, from a stock JDK:
+           `mvn test -P method-data` writes target/method-data.log. -->
+      <id>method-data</id>
+      <properties>
+        <!-- Heap and direct-memory limits of build.sh testCI's test JVM. -->
+        <argLine>-Xmx128m -XX:MaxDirectMemorySize=2g -XX:+UnlockDiagnosticVMOptions -XX:+PrintMethodData -XX:+PrintCompilation -XX:+LogVMOutput -XX:-DisplayVMOutput -XX:LogFile=${project.build.directory}/method-data.log</argLine>
+        <maven.test.failure.ignore>true</maven.test.failure.ignore>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <!-- One test JVM, so one log; no -ea, as in DaCapo. -->
+              <forkCount>1</forkCount>
+              <reuseForks>true</reuseForks>
+              <enableAssertions>false</enableAssertions>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
       <id>jigsaw-jdk</id>
       <activation>
         <jdk>[1.9,)</jdk>
